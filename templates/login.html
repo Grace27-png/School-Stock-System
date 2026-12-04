@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | School Inventory</title>
+  <style>
+    * { box-sizing:border-box; } body { min-height:100vh; margin:0; display:grid; place-items:center; padding:20px; background:#f4f6fa; color:#172b4d; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .login-card { width:min(100%,420px); padding:34px; border:1px solid #e6eaf0; border-radius:14px; background:white; box-shadow:0 12px 35px #172b4d12; }
+    .brand { margin:0 0 26px; font-size:22px; font-weight:750; } h1 { margin:0 0 6px; font-size:25px; } p { margin:0 0 22px; color:#667085; }
+    label { display:block; margin:15px 0 6px; font-size:13px; font-weight:650; } input { width:100%; min-height:44px; padding:10px 12px; border:1px solid #d5dce7; border-radius:7px; font:inherit; }
+    button { width:100%; margin-top:22px; min-height:44px; border:0; border-radius:8px; background:#2457c5; color:white; font:inherit; font-weight:700; cursor:pointer; }
+    .note { margin-top:18px; font-size:12px; text-align:center; }
+    .admin-link { display:block; margin-top:14px; color:#2457c5; font-size:13px; text-align:center; }
+    .errors { margin:12px 0; padding:10px 12px; border-radius:7px; background:#fff0f0; color:#a4262c; font-size:13px; }
+    .success { margin:12px 0; padding:10px 12px; border-radius:7px; background:#e9f7ef; color:#18794e; font-size:13px; }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <div class="brand">School Inventory</div>
+    <h1>Welcome back</h1>
+    <p>Sign in to manage school supplies and stock.</p>
+    {% for message in messages %}<div class="success" role="status">{{ message }}</div>{% endfor %}
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="errors" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <label for="{{ form.username.id_for_label }}">Username</label>
+      {{ form.username }}
+      {% if form.username.errors %}<div class="errors" role="alert">{{ form.username.errors }}</div>{% endif %}
+      <label for="{{ form.password.id_for_label }}">Password</label>
+      {{ form.password }}
+      {% if form.password.errors %}<div class="errors" role="alert">{{ form.password.errors }}</div>{% endif %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit">Sign in</button>
+    </form>
+    <p class="note">New here? <a class="admin-link" style="display:inline" href="{% url 'register' %}">Create an account</a></p>
+    <a class="admin-link" href="{% url 'admin:login' %}">Administrator? Open the admin site</a>
+  </main>
+</body>
+</html>

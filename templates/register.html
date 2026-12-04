@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | School Inventory</title>
+  <style>
+    * { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; display:grid; place-items:center; padding:20px; background:#f4f6fa; color:#172b4d; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .card { width:min(100%,460px); padding:34px; border:1px solid #e6eaf0; border-radius:14px; background:white; box-shadow:0 12px 35px #172b4d12; }
+    .brand { margin:0 0 26px; font-size:22px; font-weight:750; }
+    h1 { margin:0 0 6px; font-size:25px; }
+    p { margin:0 0 20px; color:#667085; }
+    label { display:block; margin:15px 0 6px; font-size:13px; font-weight:650; }
+    input { width:100%; min-height:44px; padding:10px 12px; border:1px solid #d5dce7; border-radius:7px; font:inherit; }
+    .help { margin:5px 0 0; color:#667085; font-size:12px; }
+    .errors { margin:6px 0 0; color:#a4262c; font-size:13px; }
+    button { width:100%; margin-top:22px; min-height:44px; border:0; border-radius:8px; background:#2457c5; color:white; font:inherit; font-weight:700; cursor:pointer; }
+    .footer { margin:18px 0 0; font-size:13px; text-align:center; }
+    a { color:#2457c5; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">School Inventory</div>
+    <h1>Create an account</h1>
+    <p>Choose a username and password to sign in.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
+        {% for error in field.errors %}<div class="errors" role="alert">{{ error }}</div>{% endfor %}
+      {% endfor %}
+      {% for error in form.non_field_errors %}<div class="errors" role="alert">{{ error }}</div>{% endfor %}
+      <button type="submit">Create account</button>
+    </form>
+    <p class="footer">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+  </main>
+</body>
+</html>

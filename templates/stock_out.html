@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Stock out{% endblock %}
+{% block breadcrumb %}Stock / Stock out{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Record stock out</h1><p class="muted">Record supplies issued to a school department.</p></div></div>
+{% for message in messages %}<p class="muted" role="status" style="margin-bottom:14px">{{ message }}</p>{% endfor %}
+<section class="card" style="margin-bottom:18px"><form method="post">{% csrf_token %}<div class="form-grid">
+  <div class="field full"><label for="{{ form.item.id_for_label }}">Item</label>{{ form.item }}{% for error in form.item.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+  <div class="field"><label for="{{ form.quantity.id_for_label }}">Quantity issued</label>{{ form.quantity }}{% for error in form.quantity.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+  <div class="field"><label for="{{ form.date.id_for_label }}">Date issued</label>{{ form.date }}{% for error in form.date.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+  <div class="field"><label for="{{ form.department.id_for_label }}">Department</label>{{ form.department }}{% for error in form.department.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+  <div class="field"><label for="{{ form.recipient.id_for_label }}">Issued to</label>{{ form.recipient }}{% for error in form.recipient.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+  <div class="field full"><label for="{{ form.notes.id_for_label }}">Notes</label>{{ form.notes }}{% for error in form.notes.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+  </div><div class="button-row"><button class="button" type="submit">Record stock out</button></div></form></section>
+<section class="card"><h2>Issued stock history</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Item</th><th>Quantity</th><th>Department</th><th>Issued to</th><th>Reference</th><th>Notes</th></tr></thead><tbody>
+  {% for movement in movements %}<tr><td>{{ movement.date }}</td><td>{{ movement.item.name }}</td><td>{{ movement.quantity }}</td><td>{{ movement.department|default:"—" }}</td><td>{{ movement.recipient|default:"—" }}</td><td>{{ movement.reference|default:"—" }}</td><td>{{ movement.notes|default:"—" }}</td></tr>{% empty %}<tr><td colspan="7" class="empty">No stock has been issued yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

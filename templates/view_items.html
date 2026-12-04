@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Items{% endblock %}
+{% block breadcrumb %}Items{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Inventory items</h1><p class="muted">Browse and manage the school's supplies.</p></div><a class="button" href="{% url 'add_item' %}">＋ Add item</a></div>
+{% for message in messages %}<p class="muted" role="status" style="margin-bottom:14px">{{ message }}</p>{% endfor %}
+<section class="card">
+  <div class="table-wrap"><table><thead><tr><th>Item</th><th>Code</th><th>Category</th><th>Quantity</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for item in items %}<tr><td>{{ item.name }}</td><td>{{ item.code|default:"—" }}</td><td>{{ item.category|default:"—" }}</td><td>{{ item.quantity|default:"0" }}</td><td><span class="badge">{% if item.is_low_stock %}Low stock{% else %}In stock{% endif %}</span></td><td><div class="button-row compact"><a class="button secondary" href="{% url 'item_detail' item.id %}">View</a><a class="button danger" href="{% url 'delete_item' item.id %}">Delete</a></div></td></tr>
+  {% empty %}<tr><td colspan="6" class="empty">No items have been added yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

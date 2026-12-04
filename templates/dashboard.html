@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Dashboard</h1><p class="muted">A quick overview of school inventory.</p></div><a class="button" href="{% url 'add_item' %}">＋ Add item</a></div>
+<div class="grid stats">
+  <article class="card"><span class="stat-label">Total items</span><strong class="stat-value">{{ total_items|default:"0" }}</strong></article>
+  <article class="card"><span class="stat-label">Categories</span><strong class="stat-value">{{ total_categories|default:"0" }}</strong></article>
+  <article class="card"><span class="stat-label">Low stock</span><strong class="stat-value">{{ low_stock_count|default:"0" }}</strong></article>
+  <article class="card"><span class="stat-label">Departments</span><strong class="stat-value">{{ total_departments|default:"0" }}</strong></article>
+  <article class="card"><span class="stat-label">Suppliers</span><strong class="stat-value">{{ total_suppliers }}</strong></article>
+</div>
+<div class="grid two-col">
+  <section class="card"><h2>Quick actions</h2><p class="muted">Manage items and record stock movements.</p><div class="button-row"><a class="button" href="{% url 'stock_in' %}">Record stock in</a><a class="button secondary" href="{% url 'stock_out' %}">Record stock out</a><a class="button secondary" href="{% url 'view_items' %}">Browse items</a><a class="button secondary" href="{% url 'order_requests' %}">Place an order request</a></div></section>
+  <section class="card"><h2>Categories</h2><div class="table-wrap"><table><thead><tr><th>Category</th><th>Items</th></tr></thead><tbody>
+    {% for category in categories %}<tr><td>{{ category.name }}</td><td>{{ category.item_count }}</td></tr>{% empty %}<tr><td colspan="2" class="empty">No categories have been added yet.</td></tr>{% endfor %}
+  </tbody></table></div><div class="button-row"><a class="button secondary" href="{% url 'categories' %}">Manage categories</a></div></section>
+  <section class="card"><h2>Recent suppliers</h2>{% for supplier in recent_suppliers %}<p style="padding:8px 0;border-bottom:1px solid var(--line)">{{ supplier.name }} <span class="muted">{{ supplier.phone }}</span></p>{% empty %}<div class="empty">No suppliers have been added yet.</div>{% endfor %}<div class="button-row"><a class="button secondary" href="{% url 'suppliers' %}">Manage suppliers</a></div></section>
+</div>
+{% endblock %}

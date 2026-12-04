@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}School Inventory{% endblock %} | School Inventory</title>
+  <style>
+    :root { --ink:#172b4d; --muted:#667085; --primary:#2457c5; --line:#e6eaf0; --surface:#fff; --bg:#f4f6fa; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:inherit; text-decoration:none; }
+    .layout { min-height:100vh; display:grid; grid-template-columns:245px 1fr; }
+    .sidebar { background:#142442; color:#dce5f6; padding:26px 16px; }
+    .brand { display:flex; gap:11px; align-items:center; padding:0 10px 28px; color:#fff; font-weight:750; font-size:17px; }
+    .brand-mark { display:grid; place-items:center; width:36px; height:36px; border-radius:11px; background:#3671e8; color:white; }
+    .nav-label { margin:12px 10px 8px; color:#8fa1bf; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    .nav a { display:block; margin:3px 0; padding:10px; border-radius:8px; color:#dce5f6; }
+    .nav a:hover, .nav a.active { background:#263c62; color:#fff; }
+    .main { min-width:0; }
+    .topbar { height:70px; display:flex; align-items:center; justify-content:space-between; padding:0 34px; background:var(--surface); border-bottom:1px solid var(--line); }
+    .topbar small, .muted { color:var(--muted); }
+    .content { max-width:1200px; margin:auto; padding:32px 34px; }
+    .page-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:24px; }
+    h1 { margin:0 0 5px; font-size:26px; letter-spacing:-.03em; }
+    h2 { margin:0 0 16px; font-size:18px; }
+    p { margin:0; }
+    .card { padding:22px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:0 2px 8px #172b4d08; }
+    .grid { display:grid; gap:18px; }
+    .stats { grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:20px; }
+    .stat-label { color:var(--muted); font-size:13px; }
+    .stat-value { display:block; margin-top:10px; font-size:27px; font-weight:750; }
+    .two-col { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .button { display:inline-flex; align-items:center; justify-content:center; padding:10px 15px; border:0; border-radius:8px; background:var(--primary); color:white; font:inherit; font-weight:650; cursor:pointer; }
+    .button.secondary { background:#eef2fa; color:var(--ink); }
+    .button.danger { background:#b42318; color:white; }
+    .button-row.compact { margin-top:0; }
+    .detail-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    .detail-grid dt,.detail-description dt { color:var(--muted); font-size:12px; text-transform:uppercase; }
+    .detail-grid dd,.detail-description dd { margin:5px 0 0; }
+    .detail-description { margin-top:20px; }
+    .confirm-card { max-width:620px; }
+    .button-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .field { display:grid; gap:6px; }
+    .field.full { grid-column:1/-1; }
+    label { font-size:13px; font-weight:650; }
+    input, select, textarea { width:100%; min-height:42px; padding:9px 11px; border:1px solid #d5dce7; border-radius:7px; background:white; color:var(--ink); font:inherit; }
+    textarea { min-height:95px; resize:vertical; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; text-align:left; }
+    th, td { padding:13px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+    .badge { display:inline-block; padding:4px 9px; border-radius:999px; background:#e9f7ef; color:#18794e; font-size:12px; font-weight:650; }
+    .order-status.status-pending { background:#fff3e0; color:#9a5200; }
+    .order-status.status-reviewed { background:#eef4ff; color:#2457c5; }
+    .order-status.status-approved { background:#e9f7ef; color:#18794e; }
+    .order-status.status-rejected { background:#fff0f0; color:#a4262c; }
+    .empty { padding:30px 12px; color:var(--muted); text-align:center; }
+    @media(max-width:900px) { .layout { grid-template-columns:1fr; } .sidebar { padding:12px; } .brand { padding-bottom:12px; } .nav { display:flex; overflow:auto; gap:4px; } .nav-label { display:none; } .nav a { white-space:nowrap; } .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:600px) { .content { padding:22px 16px; } .topbar { padding:0 16px; } .two-col,.form-grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } .page-heading { flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">SI</span><span>School Inventory</span></a>
+      <nav class="nav" aria-label="Main navigation">
+        <div class="nav-label">Workspace</div>
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'view_items' %}">Items</a>
+        <a href="{% url 'add_item' %}">Add item</a>
+        <a href="{% url 'stock_in' %}">Stock in</a>
+        <a href="{% url 'stock_out' %}">Stock out</a>
+        <div class="nav-label">Management</div>
+        <a href="{% url 'categories' %}">Categories</a>
+        <a href="{% url 'suppliers' %}">Suppliers</a>
+        <a href="{% url 'departments' %}">Departments</a>
+        <a href="{% url 'order_requests' %}">Order requests</a>
+        <a href="{% url 'reports' %}">Reports</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <strong>{% block breadcrumb %}Overview{% endblock %}</strong>
+        <div style="display:flex;align-items:center;gap:14px">
+          <small>{{ request.user.get_username }}</small>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="button secondary" type="submit">Sign out</button>
+          </form>
+        </div>
+      </header>
+      <section class="content">{% block content %}{% endblock %}</section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block breadcrumb %}Items / View item{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ item.name }}</h1><p class="muted">Item details</p></div><a class="button secondary" href="{% url 'view_items' %}">Back to items</a></div>
+<section class="card">
+  <dl class="detail-grid">
+    <div><dt>Code</dt><dd>{{ item.code|default:"—" }}</dd></div>
+    <div><dt>Category</dt><dd>{{ item.category|default:"—" }}</dd></div>
+    <div><dt>Supplier</dt><dd>{{ item.supplier|default:"—" }}</dd></div>
+    <div><dt>Quantity</dt><dd>{{ item.quantity }}</dd></div>
+    <div><dt>Reorder level</dt><dd>{{ item.reorder_level }}</dd></div>
+    <div><dt>Status</dt><dd><span class="badge">{% if item.is_low_stock %}Low stock{% else %}In stock{% endif %}</span></dd></div>
+  </dl>
+  {% if item.description %}<div class="detail-description"><dt>Description</dt><dd>{{ item.description }}</dd></div>{% endif %}
+  <div class="button-row"><a class="button danger" href="{% url 'delete_item' item.id %}">Delete item</a></div>
+</section>
+{% endblock %}

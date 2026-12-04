@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete item{% endblock %}
+{% block breadcrumb %}Items / Delete item{% endblock %}
+{% block content %}
+<section class="card confirm-card">
+  <h1>Delete {{ item.name }}?</h1>
+  <p class="muted">This action cannot be undone. Items with stock or purchase records may be protected.</p>
+  <form method="post" class="button-row">
+    {% csrf_token %}
+    <a class="button secondary" href="{% url 'view_items' %}">Cancel</a>
+    <button class="button danger" type="submit">Delete item</button>
+  </form>
+</section>
+{% endblock %}

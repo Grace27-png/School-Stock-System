@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Order requests{% endblock %}
+{% block breadcrumb %}Management / Order requests{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Order requests</h1>
+    <p class="muted">Request items from a supplier. Enter the item name, even if it is not in inventory yet.</p>
+  </div>
+</div>
+{% for message in messages %}<p class="muted" role="status" style="margin-bottom:14px">{{ message }}</p>{% endfor %}
+<div class="grid two-col">
+  <section class="card">
+    <h2>New order request</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="field full">
+          <label for="{{ form.item_name.id_for_label }}">Item to order</label>
+          {{ form.item_name }}
+          {% for error in form.item_name.errors %}<small role="alert">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="field full">
+          <label for="{{ form.supplier.id_for_label }}">Supplier</label>
+          {{ form.supplier }}
+          {% for error in form.supplier.errors %}<small role="alert">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="field">
+          <label for="{{ form.quantity.id_for_label }}">Quantity</label>
+          {{ form.quantity }}
+          {% for error in form.quantity.errors %}<small role="alert">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="field full">
+          <label for="{{ form.notes.id_for_label }}">Notes (optional)</label>
+          {{ form.notes }}
+          {% for error in form.notes.errors %}<small role="alert">{{ error }}</small>{% endfor %}
+        </div>
+      </div>
+      {% for error in form.non_field_errors %}<p role="alert">{{ error }}</p>{% endfor %}
+      <div class="button-row"><button class="button" type="submit">Submit request</button></div>
+    </form>
+  </section>
+  <section class="card">
+    <h2>My requests</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Supplier</th><th>Quantity</th><th>Status</th>{% if request.user.is_staff %}<th>Review</th>{% endif %}</tr></thead>
+        <tbody>
+          {% for order_request in order_requests %}
+          <tr>
+            <td>{{ order_request.item_name }}</td>
+            <td>{{ order_request.supplier.name }}</td>
+            <td>{{ order_request.quantity }}</td>
+            <td><span class="badge order-status status-{{ order_request.status|lower }}">{{ order_request.get_status_display }}</span></td>
+            {% if request.user.is_staff %}
+            <td><form method="post" class="button-row compact">
+              {% csrf_token %}
+              <input type="hidden" name="order_id" value="{{ order_request.id }}">
+              <button class="button secondary" name="action" value="review" type="submit">Reviewed</button>
+              <button class="button" name="action" value="approve" type="submit">Approve</button>
+              <button class="button danger" name="action" value="reject" type="submit">Reject</button>
+            </form></td>
+            {% endif %}
+          </tr>
+          {% empty %}
+          <tr><td colspan="{% if request.user.is_staff %}5{% else %}4{% endif %}" class="empty">No order requests have been submitted yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

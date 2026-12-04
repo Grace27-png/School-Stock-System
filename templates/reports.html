@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block breadcrumb %}Reports{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Inventory reports</h1>
+    <p class="muted">Generate reports and keep saved snapshots of your inventory.</p>
+  </div>
+</div>
+<section class="card" style="margin-bottom:18px">
+  <form method="post" class="form-grid">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="field-error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field">
+      <label for="{{ form.report_type.id_for_label }}">{{ form.report_type.label }}</label>
+      {{ form.report_type }}
+      {{ form.report_type.errors }}
+    </div>
+    <div class="field">
+      <label for="{{ form.start_date.id_for_label }}">{{ form.start_date.label }}</label>
+      {{ form.start_date }}
+      {{ form.start_date.errors }}
+    </div>
+    <div class="field">
+      <label for="{{ form.end_date.id_for_label }}">{{ form.end_date.label }}</label>
+      {{ form.end_date }}
+      {{ form.end_date.errors }}
+    </div>
+    <div class="field" style="align-self:end">
+      <button class="button" type="submit">Generate and save report</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" style="margin-bottom:18px">
+  <h2>Saved reports</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Report</th><th>Type</th><th>Generated</th><th></th></tr></thead>
+      <tbody>
+        {% for report in saved_reports %}
+        <tr>
+          <td>{{ report.title }}</td>
+          <td>{{ report.get_report_type_display }}</td>
+          <td>{{ report.created_at|date:"M j, Y H:i" }}</td>
+          <td><a href="{% url 'reports' %}?report={{ report.id }}">View report</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="empty">No saved reports yet. Generate one above.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if selected_report %}
+<section class="card">
+  <div class="page-heading">
+    <div>
+      <h2>{{ selected_report.title }}</h2>
+      <p class="muted">
+        {{ selected_report.get_report_type_display }} ·
+        {% if selected_report.start_date %}From {{ selected_report.start_date }}{% else %}Any start date{% endif %}
+        ·
+        {% if selected_report.end_date %}To {{ selected_report.end_date }}{% else %}Any end date{% endif %}
+      </p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      {% if selected_report.report_type == "stock-movements" %}
+      <thead><tr><th>Item</th><th>Category</th><th>Date</th><th>Movement</th><th>Quantity</th><th>Supplier</th><th>Department</th><th>Recipient</th><th>Reference</th></tr></thead>
+      <tbody>
+        {% for row in selected_report.data.rows %}
+        <tr><td>{{ row.item }}</td><td>{{ row.category|default:"—" }}</td><td>{{ row.date }}</td><td>{{ row.movement_type }}</td><td>{{ row.quantity }}</td><td>{{ row.supplier|default:"—" }}</td><td>{{ row.department|default:"—" }}</td><td>{{ row.recipient|default:"—" }}</td><td>{{ row.reference|default:"—" }}</td></tr>
+        {% empty %}<tr><td colspan="9" class="empty">No stock movements found for this report.</td></tr>{% endfor %}
+      </tbody>
+      {% else %}
+      <thead><tr><th>Item</th><th>Category</th><th>Opening stock</th><th>Stock in</th><th>Stock out</th><th>Current stock</th></tr></thead>
+      <tbody>
+        {% for row in selected_report.data.rows %}
+        <tr><td>{{ row.item }}</td><td>{{ row.category|default:"—" }}</td><td>{{ row.opening_stock }}</td><td>{{ row.stock_in }}</td><td>{{ row.stock_out }}</td><td>{{ row.current_stock }}</td></tr>
+        {% empty %}<tr><td colspan="6" class="empty">No inventory items found for this report.</td></tr>{% endfor %}
+      </tbody>
+      {% endif %}
+    </table>
+  </div>
+</section>
+{% elif request.GET.report %}
+<section class="card"><p class="empty">That saved report was not found.</p></section>
+{% endif %}
+{% endblock %}

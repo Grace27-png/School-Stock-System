@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block breadcrumb %}Management / Categories{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Categories</h1><p class="muted">Group inventory into useful categories.</p></div><a class="button" href="#category-form">＋ Add category</a></div>
+{% for message in messages %}<p class="muted" role="status" style="margin-bottom:14px">{{ message }}</p>{% endfor %}
+<section class="card"><div class="table-wrap"><table><thead><tr><th>Category</th><th>Description</th><th>Items</th></tr></thead><tbody>
+  {% for category in categories %}<tr><td>{{ category.name }}</td><td>{{ category.description|default:"—" }}</td><td>{{ category.item_count|default:"0" }}</td></tr>
+  {% empty %}<tr><td colspan="3" class="empty">No categories have been added yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="card" id="category-form" style="margin-top:18px"><h2>Add category</h2><form method="post">{% csrf_token %}<div class="form-grid"><div class="field"><label for="{{ form.name.id_for_label }}">Name</label>{{ form.name }}{% for error in form.name.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div><div class="field"><label for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{% for error in form.description.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div></div><div class="button-row"><button class="button" type="submit">Save category</button></div></form></section>
+{% endblock %}

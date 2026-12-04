@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block breadcrumb %}Management / Suppliers{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Suppliers</h1><p class="muted">Manage school inventory suppliers.</p></div></div>
+{% for message in messages %}<p class="muted" role="status" style="margin-bottom:14px">{{ message }}</p>{% endfor %}
+<div class="grid two-col">
+  <section class="card"><h2>Supplier directory</h2><div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Email</th></tr></thead><tbody>
+  {% for supplier in suppliers %}<tr><td>{{ supplier.name }}</td><td>{{ supplier.phone|default:"—" }}</td><td>{{ supplier.email|default:"—" }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">No suppliers have been added yet.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+  <section class="card"><h2>Add supplier</h2><form method="post">{% csrf_token %}<div class="form-grid">
+    <div class="field full"><label for="{{ form.name.id_for_label }}">Supplier name</label>{{ form.name }}{% for error in form.name.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+    <div class="field"><label for="{{ form.phone.id_for_label }}">Phone</label>{{ form.phone }}{% for error in form.phone.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+    <div class="field"><label for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{% for error in form.email.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+    <div class="field full"><label for="{{ form.address.id_for_label }}">Address</label>{{ form.address }}{% for error in form.address.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+    </div><div class="button-row"><button class="button" type="submit">Save supplier</button></div></form></section>
+</div>
+{% endblock %}

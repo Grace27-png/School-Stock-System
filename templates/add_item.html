@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Add item{% endblock %}
+{% block breadcrumb %}Items / Add item{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Add item</h1><p class="muted">Enter the details for a school inventory item.</p></div></div>
+{% for message in messages %}<p class="muted" role="status" style="margin-bottom:14px">{{ message }}</p>{% endfor %}
+<section class="card">
+  <form method="post">{% csrf_token %}
+    <div class="form-grid">
+      <div class="field"><label for="{{ form.name.id_for_label }}">Item name</label>{{ form.name }}{% for error in form.name.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+      <div class="field"><label for="{{ form.code.id_for_label }}">Item code</label>{{ form.code }}{% for error in form.code.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+      <div class="field"><label for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}{% for error in form.category.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+      <div class="field"><label for="{{ form.supplier.id_for_label }}">Supplier</label>{{ form.supplier }}{% for error in form.supplier.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+      <div class="field"><label for="{{ form.quantity.id_for_label }}">Opening quantity</label>{{ form.quantity }}{% for error in form.quantity.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+      <div class="field"><label for="{{ form.reorder_level.id_for_label }}">Reorder level</label>{{ form.reorder_level }}{% for error in form.reorder_level.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+      <div class="field full"><label for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{% for error in form.description.errors %}<small role="alert">{{ error }}</small>{% endfor %}</div>
+    </div>
+    <div class="button-row"><button class="button" type="submit">Save item</button><a class="button secondary" href="{% url 'view_items' %}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}
