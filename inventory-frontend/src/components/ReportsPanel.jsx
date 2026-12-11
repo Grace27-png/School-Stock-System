@@ -56,6 +56,7 @@ export default function ReportsPanel() {
   }
 
   const movementReport = selectedReport?.report_type === 'stock-movements'
+  const printReport = () => window.print()
 
   return (
     <section className="panel reports-panel" id="reports">
@@ -110,7 +111,16 @@ export default function ReportsPanel() {
         <div className="report-results">
           {selectedReport ? (
             <>
-              <h4>{selectedReport.title}</h4>
+              <div className="report-results-heading">
+                <h4>{selectedReport.title}</h4>
+                <button
+                  className="secondary-action report-print-button"
+                  type="button"
+                  onClick={printReport}
+                >
+                  Print report
+                </button>
+              </div>
               <p className="report-caption">
                 {selectedReport.report_type_display}
                 {selectedReport.start_date ? ` · From ${selectedReport.start_date}` : ''}
@@ -152,6 +162,48 @@ export default function ReportsPanel() {
           ) : !loading && <p className="empty-message">Generate a report or choose one from your saved reports.</p>}
         </div>
       </div>
+
+      {selectedReport && (
+        <div className="print-report">
+          <h1>{selectedReport.title}</h1>
+          <p>
+            {selectedReport.report_type_display}
+            {selectedReport.start_date ? ` · From ${selectedReport.start_date}` : ''}
+            {selectedReport.end_date ? ` · To ${selectedReport.end_date}` : ''}
+          </p>
+          <p>Generated {new Date(selectedReport.created_at).toLocaleString()}</p>
+          <table>
+            {movementReport ? (
+              <>
+                <thead><tr><th>Item</th><th>Category</th><th>Date</th><th>Movement</th><th>Quantity</th><th>Supplier</th><th>Department</th><th>Reference</th></tr></thead>
+                <tbody>
+                  {selectedReport.data.rows.map((row, index) => (
+                    <tr key={`${row.date}-${row.item}-${index}`}>
+                      <td>{row.item}</td><td>{row.category || '—'}</td><td>{row.date}</td>
+                      <td>{row.movement_type}</td><td>{row.quantity}</td><td>{row.supplier || '—'}</td>
+                      <td>{row.department || '—'}</td><td>{row.reference || '—'}</td>
+                    </tr>
+                  ))}
+                  {selectedReport.data.rows.length === 0 && <tr><td colSpan="8">No stock movements found.</td></tr>}
+                </tbody>
+              </>
+            ) : (
+              <>
+                <thead><tr><th>Item</th><th>Category</th><th>Opening stock</th><th>Stock in</th><th>Stock out</th><th>Current stock</th></tr></thead>
+                <tbody>
+                  {selectedReport.data.rows.map((row) => (
+                    <tr key={row.item}>
+                      <td>{row.item}</td><td>{row.category || '—'}</td><td>{row.opening_stock}</td>
+                      <td>{row.stock_in}</td><td>{row.stock_out}</td><td>{row.current_stock}</td>
+                    </tr>
+                  ))}
+                  {selectedReport.data.rows.length === 0 && <tr><td colSpan="6">No inventory items found.</td></tr>}
+                </tbody>
+              </>
+            )}
+          </table>
+        </div>
+      )}
     </section>
   )
 }
